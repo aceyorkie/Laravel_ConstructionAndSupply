@@ -36,6 +36,14 @@ Route::get('/login', function (Request $request) {
             'redirect' => route('staffing.dashboard'),
             'demoEmail' => 'maria@buildcoresupply.ph',
         ],
+        'finance' => [
+            'key' => 'finance',
+            'phase' => 'Phase 03',
+            'name' => 'Finance Management',
+            'icon' => 'wallet',
+            'redirect' => route('finance.dashboard'),
+            'demoEmail' => 'finance@buildcoresupply.ph',
+        ],
     ];
 
     if (!array_key_exists($module, $modules)) {
@@ -161,7 +169,66 @@ Route::prefix('staff')->name('staff.')->group(function () {
         return view('staff.leave');
     })->name('leave');
 
+    Route::get('/payslips', function () {
+        return view('staff.payslips');
+    })->name('payslips');
+
     Route::get('/settings', function () {
         return view('staff.settings');
+    })->name('settings');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Phase 3 – Finance Management Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('finance')->name('finance.')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('finance.dashboard');
+    })->name('dashboard');
+
+    Route::get('/transactions', function () {
+        return view('finance.transactions.index');
+    })->name('transactions');
+
+    Route::get('/receivables', function () {
+        return view('finance.receivables.index');
+    })->name('receivables');
+
+    Route::get('/payables', function () {
+        return view('finance.payables.index');
+    })->name('payables');
+
+    Route::get('/invoices', function () {
+        return view('finance.invoices.index');
+    })->name('invoices');
+
+    Route::get('/expenses', function () {
+        return view('finance.expenses.index');
+    })->name('expenses');
+
+    Route::get('/budget', function () {
+        return view('finance.budget.index');
+    })->name('budget');
+
+    Route::get('/attendance', function () {
+        return view('finance.attendance.index');
+    })->name('attendance');
+
+    Route::get('/attendance/history', function () {
+        return view('finance.attendance.history');
+    })->name('attendance.history');
+
+    Route::get('/payroll', function () {
+        return view('finance.payroll.index');
+    })->name('payroll');
+
+    Route::get('/reports', function () {
+        return view('finance.reports.index');
+    })->name('reports');
+
+    Route::get('/settings', function () {
+        return view('finance.settings.index');
     })->name('settings');
 });

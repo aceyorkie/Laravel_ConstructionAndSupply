@@ -35,6 +35,11 @@
             <i data-lucide="file-check" class="w-5 h-5 shrink-0 {{ request()->routeIs('staff.leave') ? 'text-[#F59E0B]' : 'text-slate-300 group-hover:text-white' }}"></i>
             <span class="sidebar-label truncate">My Leave</span>
         </a>
+        <a href="{{ route('staff.payslips') }}" title="My Payslips"
+           class="sidebar-nav-link group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('staff.payslips') ? 'bg-[#3B5B7A] text-white shadow-sm ring-1 ring-white/10' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+            <i data-lucide="receipt" class="w-5 h-5 shrink-0 {{ request()->routeIs('staff.payslips') ? 'text-[#F59E0B]' : 'text-slate-300 group-hover:text-white' }}"></i>
+            <span class="sidebar-label truncate">My Payslips</span>
+        </a>
 
         <!-- OTHER -->
         <div class="pt-4 mt-2 border-t border-white/10">

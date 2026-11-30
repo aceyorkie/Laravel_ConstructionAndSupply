@@ -237,14 +237,14 @@
                 </div>
 
                 <!-- PHASE 03: FINANCE -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm opacity-90 flex flex-col">
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#3B5B7A]/40 transition flex flex-col">
 
                     <div class="flex items-center justify-between mb-5">
                         <span class="text-xs font-bold tracking-wider text-[#3B5B7A]">
                             PHASE 03
                         </span>
-                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">
-                            COMING SOON
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                            ACTIVE
                         </span>
                     </div>
 
@@ -262,17 +262,18 @@
                     </p>
 
                     <div class="mt-5 space-y-2 text-xs text-[#526173] flex-1">
-                        <p class="flex items-center gap-2"><i data-lucide="circle" class="w-3 h-3"></i> Income Management</p>
-                        <p class="flex items-center gap-2"><i data-lucide="circle" class="w-3 h-3"></i> Expense Management</p>
-                        <p class="flex items-center gap-2"><i data-lucide="circle" class="w-3 h-3"></i> Accounts Payable</p>
-                        <p class="flex items-center gap-2"><i data-lucide="circle" class="w-3 h-3"></i> Accounts Receivable</p>
-                        <p class="flex items-center gap-2"><i data-lucide="circle" class="w-3 h-3"></i> Financial Reports</p>
+                        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i> Income Management</p>
+                        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i> Expense Management</p>
+                        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i> Accounts Payable</p>
+                        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i> Accounts Receivable</p>
+                        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i> Financial Reports</p>
                     </div>
 
-                    <button disabled
-                            class="mt-6 w-full rounded-xl py-3 text-xs font-bold bg-slate-100 text-slate-400 cursor-not-allowed">
-                        Coming Soon
-                    </button>
+                    <a href="{{ route('portal.login', ['module' => 'finance']) }}"
+                       class="mt-6 w-full inline-flex items-center justify-center gap-2 bg-[#172B4D] hover:bg-[#0F1E38] text-white rounded-xl py-3 text-xs font-bold transition">
+                        Access Finance
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-[#F59E0B]"></i>
+                    </a>
                 </div>
 
             </div>

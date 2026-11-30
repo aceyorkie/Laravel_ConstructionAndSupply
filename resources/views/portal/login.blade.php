@@ -76,11 +76,11 @@
                 'phase' => 'Phase 03',
                 'icon' => 'wallet',
                 'role' => 'Finance Personnel',
-                'description' => 'Access company financial management.',
+                'description' => 'Access company financial management, invoicing, receivables, payables, and reports.',
                 'email' => 'finance@buildcoresupply.ph',
                 'password' => 'demo1234',
                 'color' => 'purple',
-                'redirect' => '',
+                'redirect' => route('finance.dashboard'),
             ],
         ];
 
@@ -574,7 +574,9 @@
                         ? 'employee'
                         : module === 'staffing'
                             ? 'hr_admin'
-                            : 'operations',
+                            : module === 'finance'
+                                ? 'finance'
+                                : 'operations',
                     loginTime: new Date().toISOString()
                 };
 
