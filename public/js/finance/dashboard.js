@@ -1,23 +1,61 @@
 /**
- * Finance Dashboard Controller
- * Renders KPI cards, 4 Chart.js visualizations, and live summary tables from FinanceStore.
+ * Phase 3 Finance Dashboard Controller
+ * Renders 4 prioritized KPIs, 2 clean charts, transactions, payables,
+ * payroll approval status, attendance exceptions, and pending expenses.
  */
 document.addEventListener('DOMContentLoaded', () => {
     const F = window.FinanceStore;
+    const P = window.PayrollStore;
+    const A = window.FinanceAttendanceStore;
     if (!F) return;
 
     function renderDashboard() {
         const m = F.computeDashboardMetrics();
         document.getElementById('kpi-revenue').textContent = F.formatPeso(m.totalRevenue);
+        document.getElementById('kpi-net-inline').textContent = `Net Income: ${F.formatPeso(m.netIncome)}`;
         document.getElementById('kpi-expenses').textContent = F.formatPeso(m.totalExpenses);
-        const netEl = document.getElementById('kpi-net');
-        netEl.textContent = F.formatPeso(m.netIncome);
-        netEl.className = `text-lg font-bold tabular-nums ${m.netIncome >= 0 ? 'text-emerald-600' : 'text-red-600'}`;
-        const margin = m.totalRevenue > 0 ? Math.round((m.netIncome / m.totalRevenue) * 100) : 0;
-        document.getElementById('kpi-margin').textContent = `${margin}% net margin`;
+        document.getElementById('kpi-ap-inline').textContent = `Payables due: ${F.formatPeso(m.totalAP)}`;
         document.getElementById('kpi-ar').textContent = F.formatPeso(m.totalAR);
-        document.getElementById('kpi-ap').textContent = F.formatPeso(m.totalAP);
         document.getElementById('kpi-open-inv').textContent = m.outstandingInvoices;
+
+        // Pending Payroll KPI
+        if (P) {
+            const pendingRuns = P.getPayrollRuns().filter(r => ['Draft', 'For Review', 'Pending Approval', 'Approved'].includes(r.status));
+            const pendingNet = pendingRuns.reduce((s, r) => s + (Number(r.totalNet) || 0), 0);
+            document.getElementById('kpi-pending-payroll').textContent = F.formatPeso(pendingNet);
+            document.getElementById('kpi-pending-payroll-sub').textContent = `${pendingRuns.length} run(s) awaiting release`;
+
+            const pq = document.getElementById('dash-payroll-queue');
+            const topRuns = P.getPayrollRuns().slice(0, 3);
+            pq.innerHTML = topRuns.length === 0
+                ? '<p class="text-xs text-slate-400 text-center py-4">No payroll runs yet.</p>'
+                : topRuns.map(r => `
+                    <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-[#172B4D] truncate">${P.escapeHtml(r.periodLabel)}</p>
+                            <p class="text-[11px] text-slate-500">${P.formatPeso(r.totalNet)} &bull; ${r.employeeCount} staff</p>
+                        </div>
+                        ${P.payrollStatusBadge(r.status)}
+                    </div>`).join('');
+        }
+
+        // Attendance Exceptions
+        if (A) {
+            const excs = A.getEnrichedAttendance()
+                .filter(r => ['Pending Review', 'Flagged'].includes(r.verificationStatus) || r.effectiveStatus === 'Incomplete')
+                .slice(0, 3);
+            const exBox = document.getElementById('dash-att-exceptions');
+            exBox.innerHTML = excs.length === 0
+                ? '<p class="text-xs text-slate-400 text-center py-4">All attendance logs are verified.</p>'
+                : excs.map(r => `
+                    <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-800 truncate">${A.escapeHtml(r.empName)}</p>
+                            <p class="text-[11px] text-slate-500">${A.formatDate(r.date)} &bull; ${A.escapeHtml(r.effectiveStatus)}</p>
+                        </div>
+                        ${A.verifyBadge(r.verificationStatus)}
+                    </div>`).join('');
+        }
 
         // Recent Transactions
         const recentTxns = F.getTransactions().slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
@@ -34,54 +72,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 </td>
             </tr>`).join('');
 
-        // Pending Expense Approvals
-        const pendingExp = F.getExpenses().filter(e => e.status === 'Pending');
-        const pendBox = document.getElementById('dash-pending-expenses');
-        pendBox.innerHTML = pendingExp.length === 0
-            ? '<p class="text-xs text-slate-400 text-center py-8">No pending expense approvals.</p>'
-            : pendingExp.map(e => `
-                <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-[#172B4D] truncate">${F.escapeHtml(e.description)}</p>
-                            <p class="text-[11px] text-slate-500">${F.escapeHtml(e.category)} &bull; ${F.escapeHtml(e.vendor)}</p>
-                        </div>
-                        <span class="text-xs font-bold text-[#172B4D] tabular-nums shrink-0">${F.formatPeso(e.amount)}</span>
-                    </div>
-                    <div class="flex items-center justify-end gap-2">
-                        <button onclick="dashApproveExp('${e.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-semibold transition">Approve</button>
-                        <button onclick="dashRejectExp('${e.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Reject</button>
-                    </div>
-                </div>`).join('');
-
-        // Outstanding Customer Invoices
-        const openInvs = F.getInvoices().filter(i => Number(i.total) - Number(i.amountPaid) > 0);
-        document.getElementById('dash-open-invoices').innerHTML = openInvs.length === 0
-            ? '<tr><td colspan="4" class="text-center py-8 text-xs text-slate-400">All customer invoices are settled.</td></tr>'
-            : openInvs.map(i => `
-                <tr class="hover:bg-slate-50/60">
-                    <td class="px-4 py-3 text-xs font-mono font-semibold text-[#172B4D]">${F.escapeHtml(i.invoiceNo)}</td>
-                    <td class="px-4 py-3 text-sm text-slate-700 truncate max-w-[180px]">${F.escapeHtml(i.customer)}</td>
-                    <td class="px-4 py-3 text-right text-sm font-bold text-[#172B4D] tabular-nums">${F.formatPeso(i.total - i.amountPaid)}</td>
-                    <td class="px-4 py-3">${F.statusBadge(i.status)}</td>
-                </tr>`).join('');
-
-        // Upcoming Payment Due Dates
+        // Upcoming Payment Obligations
         const openBills = F.getPayables()
             .filter(b => Number(b.total) - Number(b.amountPaid) > 0)
-            .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+            .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+            .slice(0, 5);
         document.getElementById('dash-upcoming-payables').innerHTML = openBills.length === 0
             ? '<tr><td colspan="4" class="text-center py-8 text-xs text-slate-400">No outstanding supplier bills.</td></tr>'
             : openBills.map(b => `
                 <tr class="hover:bg-slate-50/60">
                     <td class="px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${F.formatDate(b.dueDate)}</td>
-                    <td class="px-4 py-3 text-sm text-slate-700 truncate max-w-[180px]">${F.escapeHtml(b.supplier)}</td>
+                    <td class="px-4 py-3 text-sm text-slate-700 truncate max-w-[200px]">${F.escapeHtml(b.supplier)}</td>
                     <td class="px-4 py-3 text-right text-sm font-bold text-[#172B4D] tabular-nums">${F.formatPeso(b.total - b.amountPaid)}</td>
                     <td class="px-4 py-3">${F.statusBadge(b.status)}</td>
                 </tr>`).join('');
+
+        // Pending Expense Approvals
+        const pendingExp = F.getExpenses().filter(e => e.status === 'Pending').slice(0, 3);
+        const pendBox = document.getElementById('dash-pending-expenses');
+        pendBox.innerHTML = pendingExp.length === 0
+            ? '<p class="text-xs text-slate-400 text-center py-4">No pending expense approvals.</p>'
+            : pendingExp.map(e => `
+                <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-[#172B4D] truncate">${F.escapeHtml(e.description)}</p>
+                            <p class="text-[11px] text-slate-500">${F.escapeHtml(e.category)}</p>
+                        </div>
+                        <span class="text-xs font-bold text-[#172B4D] tabular-nums shrink-0">${F.formatPeso(e.amount)}</span>
+                    </div>
+                    <div class="flex items-center justify-end gap-1.5">
+                        <button onclick="dashApproveExp('${e.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-semibold transition">Approve</button>
+                        <button onclick="dashRejectExp('${e.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Reject</button>
+                    </div>
+                </div>`).join('');
     }
 
-    // Build monthly buckets (Jul - Nov 2026) from live transactions
     function buildCharts() {
         const txns = F.getTransactions().filter(t => t.status !== 'Void');
         const months = [
@@ -93,38 +119,19 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
         const revSeries = months.map(mo => txns.filter(t => t.type === 'Income' && t.date.startsWith(mo.key)).reduce((s, t) => s + Number(t.amount), 0));
         const expSeries = months.map(mo => txns.filter(t => t.type === 'Expense' && t.date.startsWith(mo.key)).reduce((s, t) => s + Number(t.amount), 0));
-        const netSeries = months.map((_, i) => revSeries[i] - expSeries[i]);
 
         new Chart(document.getElementById('chart-rev-exp'), {
             type: 'bar',
             data: {
                 labels: months.map(m => m.label),
                 datasets: [
-                    { label: 'Revenue', data: revSeries, backgroundColor: '#172B4D', borderRadius: 6 },
-                    { label: 'Expenses', data: expSeries, backgroundColor: '#F59E0B', borderRadius: 6 },
+                    { label: 'Income', data: revSeries, backgroundColor: '#172B4D', borderRadius: 6, barThickness: 22 },
+                    { label: 'Expenses', data: expSeries, backgroundColor: '#F59E0B', borderRadius: 6, barThickness: 22 },
                 ],
             },
-            options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } },
         });
 
-        new Chart(document.getElementById('chart-net-income'), {
-            type: 'line',
-            data: {
-                labels: months.map(m => m.label),
-                datasets: [{
-                    label: 'Net Income (₱)',
-                    data: netSeries,
-                    borderColor: '#10B981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                    fill: true,
-                    tension: 0.35,
-                    pointBackgroundColor: '#10B981',
-                }],
-            },
-            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
-        });
-
-        // Expense Breakdown by Category
         const catTotals = {};
         txns.filter(t => t.type === 'Expense').forEach(t => {
             catTotals[t.category] = (catTotals[t.category] || 0) + Number(t.amount);
@@ -136,27 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: Object.keys(catTotals),
                 datasets: [{ data: Object.values(catTotals), backgroundColor: palette, borderWidth: 2, borderColor: '#fff' }],
             },
-            options: { responsive: true, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } },
-        });
-
-        // AR vs AP comparison
-        const invoices = F.getInvoices();
-        const payables = F.getPayables();
-        const arPaid = invoices.reduce((s, i) => s + Number(i.amountPaid), 0);
-        const arDue  = invoices.reduce((s, i) => s + Math.max(0, Number(i.total) - Number(i.amountPaid)), 0);
-        const apPaid = payables.reduce((s, b) => s + Number(b.amountPaid), 0);
-        const apDue  = payables.reduce((s, b) => s + Math.max(0, Number(b.total) - Number(b.amountPaid)), 0);
-
-        new Chart(document.getElementById('chart-ar-ap'), {
-            type: 'bar',
-            data: {
-                labels: ['Accounts Receivable', 'Accounts Payable'],
-                datasets: [
-                    { label: 'Settled / Paid', data: [arPaid, apPaid], backgroundColor: '#3B5B7A', borderRadius: 6 },
-                    { label: 'Outstanding Balance', data: [arDue, apDue], backgroundColor: '#F59E0B', borderRadius: 6 },
-                ],
-            },
-            options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } },
         });
     }
 

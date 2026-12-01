@@ -14,21 +14,21 @@
     <!-- Page Heading + Quick Actions -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-[#172B4D]">Welcome back, Juan</h2>
+            <h2 class="text-xl font-bold text-[#172B4D] tracking-tight">Operations Overview</h2>
             <p class="text-sm text-slate-500 mt-0.5">Daily snapshot of inventory levels, customer sales orders, and supplier purchasing.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('sales.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#172B4D] font-semibold text-sm shadow-sm transition">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                New Sales Order
-            </a>
-            <a href="{{ route('inventory.index') }}?action=add" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#172B4D] hover:bg-[#0F1E38] text-white font-medium text-sm shadow-sm transition">
-                <i data-lucide="package-plus" class="w-4 h-4"></i>
-                Add Product
-            </a>
-            <a href="{{ route('purchase-orders.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-sm shadow-sm transition">
+            <a href="{{ route('purchase-orders.create') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
                 <i data-lucide="file-plus-2" class="w-4 h-4 text-[#3B5B7A]"></i>
                 Create P.O.
+            </a>
+            <a href="{{ route('inventory.index') }}?action=add" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#172B4D] border border-slate-200 font-semibold text-xs sm:text-sm transition">
+                <i data-lucide="package-plus" class="w-4 h-4 text-[#3B5B7A]"></i>
+                Add Product
+            </a>
+            <a href="{{ route('sales.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#172B4D] hover:bg-[#0F1E38] text-white font-semibold text-xs sm:text-sm shadow-xs transition">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-[#F59E0B]"></i>
+                New Sales Order
             </a>
         </div>
     </div>

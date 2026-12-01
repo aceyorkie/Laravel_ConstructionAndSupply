@@ -48,7 +48,7 @@
             <img src="{{ asset('images/logo.svg') }}" alt="BuildCore Logo" class="w-9 h-9 rounded-lg shrink-0 shadow-sm">
             <div class="sidebar-brand-text min-w-0">
                 <p class="text-sm font-bold tracking-tight text-white truncate">BuildCore</p>
-                <p class="text-[11px] text-slate-300 truncate">Construction &amp; Supply</p>
+                <p class="text-[11px] text-[#F59E0B] truncate font-semibold">Operations Management</p>
             </div>
         </a>
         <button type="button" id="mobile-sidebar-close" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close sidebar">
